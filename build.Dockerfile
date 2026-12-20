@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27.4 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5 AS builder
 
 ARG TARGETPLATFORM
 ARG TARGETOS
@@ -19,9 +19,9 @@ COPY . .
 RUN git clone --branch ${VERSION} --single-branch --depth 1 https://github.com/coredns/coredns.git && \
     cp plugin.cfg coredns/ && \
     cd coredns && \
-    go mod tidy -go=1.26 && \
+    go mod tidy && \
     go get github.com/milgradesec/filter@main && \
-    make SYSTEM="GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT}" GITCOMMIT=${VERSION}
+    make GOTOOLCHAIN=local SYSTEM="GOOS=${TARGETOS} GOARCH=${TARGETARCH} GOARM=${TARGETVARIANT}" GITCOMMIT=${VERSION}
 
 FROM gcr.io/distroless/static-debian13:nonroot
 
